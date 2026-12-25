@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' pp: data:; media-src pp:; connect-src pp:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'">
+<title>PhotoPeek</title>
+<link rel="stylesheet" href="../node_modules/@fontsource/be-vietnam-pro/400.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/be-vietnam-pro/500.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/be-vietnam-pro/600.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/be-vietnam-pro/700.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="icon-btn" id="sideBtn" title="Ẩn cột thư mục (Ctrl+B)"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9.5 4v16"/><path class="side-fill" d="M4.5 6.5h3.5M4.5 9.5h3.5M4.5 12.5h3.5"/></svg></button>
+  <div class="brand">
+    <div class="logo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/></svg></div>
+    PhotoPeek
+  </div>
+  <button class="btn primary" id="openBtn" title="Thêm thư mục (Ctrl+O)">
+    <svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    Thêm thư mục
+  </button>
+  <nav class="path" id="path"></nav>
+  <label class="search">
+    <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" placeholder="Lọc theo tên file…" spellcheck="false">
+  </label>
+  <div class="seg">
+    <button id="vGrid" title="Lưới ảnh"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
+    <button id="vList" title="Danh sách"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+  </div>
+  <button class="icon-btn" id="themeBtn"></button>
+</header>
+
+<main class="main" id="main">
+  <aside class="sources" id="sources"></aside>
+  <div class="side-scrim" id="sideScrim"></div>
+
+  <section class="browser">
+    <div class="browser-head">
+      <div class="chips" id="chips"></div>
+      <label class="size" title="Cỡ ảnh thu nhỏ">
+        <svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+        <input type="range" id="size" min="90" max="220" value="132">
+      </label>
+    </div>
+    <div class="pickbar" id="pickbar" hidden>
+      <div class="pick-top">
+        <button class="pick-x" data-act="none" title="Bỏ chọn (Esc)"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <b id="pickN"></b><span id="pickSize"></span>
+        <button class="link" data-act="all" id="pickAll" title="Chọn tất cả ảnh đang hiện (Ctrl+A)">Chọn tất cả</button>
+      </div>
+      <div class="pick-acts">
+        <button class="btn small" data-act="copy" title="Dán vào thư mục, Zalo… (Ctrl+C)"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Sao chép</button>
+        <button class="btn small" data-act="copyto" data-pro title="Sao chép file gốc sang một thư mục khác"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h6M13 10l3 3-3 3"/></svg>Chép tới…</button>
+        <button class="btn small" data-act="convert" data-pro title="Đổi sang JPG, WebP, PNG và giảm dung lượng"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h12l-3-3M20 16H8l3 3"/></svg>Chuyển đổi</button>
+        <button class="btn small danger" data-act="trash" title="Đưa vào Thùng rác (Del)"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Xoá</button>
+      </div>
+    </div>
+    <div class="grid" id="grid" tabindex="0"></div>
+  </section>
+
+  <div class="splitter" id="splitter"></div>
+
+  <section class="viewer" id="viewer">
+    <div class="stage" id="stage">
+      <img id="big" alt="" draggable="false">
+      <video id="liveVideo" playsinline></video>
+      <div class="stage-msg" id="stageMsg"></div>
+      <div class="spinner" id="spin"></div>
+      <div class="counter" id="counter" hidden></div>
+      <button class="livebtn" id="livebtn" title="Phát Live Photo">
+        <svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 2.6"/></svg>
+        LIVE
+      </button>
+      <button class="nav prev" id="prev" title="Ảnh trước (←)"><svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <button class="nav next" id="next" title="Ảnh sau (→)"><svg class="i" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+
+      <div class="toolbar" id="toolbar">
+        <button id="zOut" title="Thu nhỏ (−)"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <div class="zoom" id="zoomLbl">Vừa</div>
+        <button id="zIn" title="Phóng to (+)"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <span class="div"></span>
+        <button id="fit" title="Vừa khung (0)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg></button>
+        <button id="actual" title="Kích thước thật (1)" style="font-size:12px;font-weight:700">1:1</button>
+        <button id="rot" title="Xoay (R)"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+        <span class="div"></span>
+        <button id="infoBtn" title="Thông tin (I)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+        <button id="fs" title="Toàn màn hình (F)"><svg class="i" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+      </div>
+    </div>
+
+    <aside class="info" id="info"></aside>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<dialog class="dlg" id="modal">
+  <div class="dlg-body">
+    <div class="dlg-head">
+      <div class="dlg-ico" id="mIco"></div>
+      <div><h2 id="mTitle"></h2><p class="dlg-msg" id="mMsg"></p></div>
+    </div>
+    <div id="mExtra"></div>
+    <div class="dlg-acts"><button class="btn" id="mNo">Huỷ</button><button class="btn primary" id="mOk">Đồng ý</button></div>
+  </div>
+</dialog>
+
+<dialog class="dlg wide" id="conv">
+  <div class="dlg-body">
+    <div class="dlg-head">
+      <div class="dlg-ico"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h12l-3-3M20 16H8l3 3"/></svg></div>
+      <div><h2 id="convTitle"></h2><p class="dlg-msg" id="convSub"></p></div>
+    </div>
+    <div class="field">
+      <div class="lbl">Định dạng</div>
+      <div class="opts" data-name="format"><button data-v="jpg">JPG</button><button data-v="webp">WebP</button><button data-v="png">PNG</button></div>
+      <div class="hint" id="convFmtHint"></div>
+    </div>
+    <div class="field" id="convQField">
+      <div class="lbl">Chất lượng</div>
+      <div class="opts" data-name="quality"><button data-v="high">Cao nhất</button><button data-v="balanced">Cân bằng</button><button data-v="small">Nhỏ gọn</button></div>
+      <div class="hint" id="convQHint"></div>
+    </div>
+    <div class="field">
+      <div class="lbl">Kích thước</div>
+      <select id="convSize">
+        <option value="0">Giữ nguyên kích thước gốc</option>
+        <option value="3840">Cạnh dài tối đa 3840 px (4K)</option>
+        <option value="2560">Cạnh dài tối đa 2560 px</option>
+        <option value="1920">Cạnh dài tối đa 1920 px (Full HD)</option>
+        <option value="1280">Cạnh dài tối đa 1280 px (gửi qua mạng)</option>
+      </select>
+      <div class="hint">Ảnh nhỏ hơn mức này giữ nguyên, không bị phóng to.</div>
+    </div>
+    <div class="field">
+      <label class="check-row"><input type="checkbox" id="convExif"> Giữ thông tin chụp (ngày chụp, máy ảnh, vị trí)</label>
+      <div class="hint" id="convExifHint">Với ảnh HEIC/RAW chỉ giữ được ngày chụp và máy ảnh.</div>
+    </div>
+    <div class="field">
+      <div class="lbl">Lưu vào</div>
+      <div class="opts" data-name="dest"><button data-v="same">Cùng thư mục ảnh gốc</button><button data-v="pick">Chọn thư mục khác…</button></div>
+      <div class="hint">Ảnh gốc luôn được giữ nguyên. Trùng tên thì tự đặt tên mới, ví dụ “IMG_0001 (1).jpg”.</div>
+    </div>
+    <div class="progress" id="convProg" hidden>
+      <div class="bar"><i id="convBar"></i></div>
+      <div class="ptext" id="convProgText"></div>
+    </div>
+    <div class="dlg-acts">
+      <button class="btn" id="convOpen" hidden>Mở thư mục</button>
+      <span class="grow"></span>
+      <button class="btn" id="convCancel">Huỷ</button>
+      <button class="btn primary" id="convGo">Bắt đầu</button>
+    </div>
+  </div>
+</dialog>
+<div class="dropzone" id="dropzone"><div>Thả thư mục vào đây để thêm<small>Có thể thả nhiều thư mục cùng lúc, kể cả thư mục trong ổ Google Drive</small></div></div>
+
+<footer class="status">
+  <span><span class="dot"></span><b id="stTotal">0 ảnh</b></span>
+  <span id="stBreak"></span>
+  <span>Bộ nhớ đệm: <b id="stCache">…</b> <button class="link" id="clearCache">Xoá</button></span>
+  <span class="right"><span><kbd>Ctrl</kbd>/<kbd>Shift</kbd> + bấm: chọn nhiều</span><span><kbd>←</kbd> <kbd>→</kbd> chuyển ảnh</span><span><kbd>Cuộn</kbd> phóng to</span><span><kbd>Del</kbd> xoá ảnh</span></span>
+</footer>
+
+
+<script src="app.js"></script>
+</body>
+</html>
